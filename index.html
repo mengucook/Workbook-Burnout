@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RECHARGE — Workbook Pemulihan Burnout</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --green-deep: #085041;
+    --red-light: #FCEBEB;
+    --red: #a32d2d;
+    --amber: #7a5500;
+    --gray-bg: #F7F6F3;
+    --gray-border: #E2E0D8;
+    --gray-border-dark: #C8C5BC;
+    --text: #1a1a18;
+    --text-muted: #6b6965;
+    --text-light: #9b9895;
+    --white: #ffffff;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--gray-bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* TOP HEADER */
+  .site-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .site-logo { font-size: 16px; font-weight: 700; letter-spacing: .06em; color: var(--green); }
+  .site-logo span { color: var(--text-muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-export {
+    background: var(--green); color: #fff; border: none;
+    padding: 7px 16px; border-radius: var(--radius-md);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: background .15s;
+  }
+  .btn-export:hover { background: var(--green-dark); }
+  .btn-save-note {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid var(--gray-border);
+    padding: 7px 14px; border-radius: var(--radius-md);
+    font-size: 13px; cursor: pointer; transition: all .15s;
+  }
+  .btn-save-note:hover { border-color: var(--gray-border-dark); color: var(--text); }
+
+  /* PROGRESS */
+  .progress-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-border);
+    padding: 10px 2rem;
+  }
+  .progress-steps {
+    display: flex; gap: 6px; align-items: center; max-width: 800px; margin: 0 auto;
+  }
+  .step-pill {
+    flex: 1; padding: 6px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; text-align: center;
+    cursor: pointer; transition: all .15s; border: 1px solid var(--gray-border);
+    background: var(--gray-bg); color: var(--text-muted); white-space: nowrap;
+  }
+  .step-pill.active {
+    background: var(--green); color: #fff; border-color: var(--green);
+  }
+  .step-pill.done {
+    background: var(--green-light); color: var(--green-dark); border-color: #9FE1CB;
+  }
+  .step-pill:hover:not(.active) { border-color: var(--gray-border-dark); }
+
+  /* LAYOUT */
+  .main-content { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* CHAPTER */
+  .chapter { display: none; }
+  .chapter.active { display: block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .ch-eyebrow {
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--green); font-weight: 600; margin-bottom: .4rem;
+  }
+  .ch-title { font-size: 26px; font-weight: 700; margin-bottom: .4rem; line-height: 1.2; }
+  .ch-desc { font-size: 15px; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.75rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-border); padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem; box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem;
+  }
+
+  /* FORM ELEMENTS */
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--gray-border);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--gray-bg);
+    resize: vertical;
+    min-height: 96px;
+    line-height: 1.6;
+    transition: border-color .15s, background .15s;
+  }
+  textarea:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--green);
+    background: #fff;
+  }
+  textarea::placeholder, input::placeholder { color: var(--text-light); }
+  .field-label {
+    font-size: 12px; font-weight: 500; color: var(--text-muted);
+    margin-bottom: 6px; display: block;
+  }
+
+  /* CHECKLIST */
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14px; line-height: 1.5; cursor: pointer;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    border: 1px solid transparent; transition: all .12s;
+  }
+  .check-item:hover { background: var(--gray-bg); border-color: var(--gray-border); }
+  .check-item.checked { background: var(--green-light); border-color: #9FE1CB; color: var(--green-dark); }
+  .check-item input[type="checkbox"] { margin-top: 2px; accent-color: var(--green); flex-shrink: 0; width: 16px; height: 16px; }
+
+  /* BURNOUT RESULT */
+  .burnout-result {
+    margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-md);
+    font-size: 14px; font-weight: 500; display: none;
+  }
+
+  /* DISTORTIONS */
+  .distortion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dist-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; padding: 10px 12px; border-radius: var(--radius-md);
+    border: 1px solid var(--gray-border); cursor: pointer; transition: all .12s; line-height: 1.45;
+    background: var(--white);
+  }
+  .dist-item:hover { border-color: var(--gray-border-dark); }
+  .dist-item.checked { border-color: var(--green); background: var(--green-light); }
+  .dist-item input[type="checkbox"] { margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
+  .dist-item strong { display: block; margin-bottom: 2px; }
+
+  /* GROUNDING */
+  .grounding-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 1rem; }
+  .g-card {
+    background: var(--green-light); border-radius: var(--radius-md);
+    padding: 14px 8px; text-align: center;
+  }
+  .g-num { font-size: 28px; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 4px; }
+  .g-sense { font-size: 10px; font-weight: 700; color: var(--green-dark); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+  .g-desc { font-size: 12px; color: var(--green-dark); line-height: 1.4; }
+
+  /* RATING */
+  .rating-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gray-border); }
+  .rating-row:last-child { border-bottom: none; }
+  .rating-label { font-size: 14px; width: 90px; flex-shrink: 0; }
+  .rating-dots { display: flex; gap: 6px; }
+  .dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--gray-border); background: var(--gray-bg);
+    cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); transition: all .12s; font-weight: 500;
+  }
+  .dot:hover { border-color: var(--green); color: var(--green); }
+  .dot.sel { background: var(--green); border-color: var(--green); color: #fff; }
+  .rest-insight {
+    margin-top: 12px; font-size: 13px; color: var(--green-dark);
+    background: var(--green-light); padding: 10px 14px; border-radius: var(--radius-sm);
+    display: none;
+  }
+
+  /* VALUE GRID */
+  .value-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .v-pill {
+    font-size: 13px; padding: 9px 10px; border-radius: var(--radius-md);
+    border: 1px solid var(--gray-border); background: var(--gray-bg);
+    cursor: pointer; color: var(--text-muted); text-align: center;
+    transition: all .12s; font-weight: 500;
+  }
+  .v-pill:hover:not(.sel) { border-color: var(--gray-border-dark); color: var(--text); }
+  .v-pill.sel { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+  .v-pill.disabled { opacity: .45; cursor: not-allowed; }
+  .val-count { font-size: 12px; color: var(--text-light); margin-top: 8px; }
+
+  /* MATRIX */
+  .matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mat-cell { background: var(--gray-bg); border-radius: var(--radius-md); padding: 12px; }
+  .mat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+  .mat-cell textarea { min-height: 72px; font-size: 13px; }
+
+  /* STRESS GRID */
+  .stress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stress-grid textarea { min-height: 80px; font-size: 13px; }
+
+  /* ENERGY */
+  .energy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .energy-card { border-radius: var(--radius-md); padding: 12px; }
+  .energy-drain { background: #fff8f8; border: 1px solid #f7c1c1; }
+  .energy-fill { background: var(--green-light); border: 1px solid #9FE1CB; }
+  .energy-header { font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+  .energy-drain .energy-header { color: var(--red); }
+  .energy-fill .energy-header { color: var(--green-dark); }
+  .energy-card textarea { min-height: 88px; font-size: 13px; }
+
+  /* ITALIC PROMPT */
+  .prompt-text {
+    font-size: 14px; color: var(--text-muted); font-style: italic;
+    margin-bottom: .875rem; line-height: 1.6;
+  }
+
+  /* WARN GRID */
+  .warn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .warn-grid textarea { min-height: 72px; font-size: 13px; }
+
+  /* NAVIGATION */
+  .nav-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-border);
+  }
+  .btn-nav {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 22px; border-radius: var(--radius-md);
+    border: 1px solid var(--gray-border); background: var(--white);
+    font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer;
+    transition: all .15s; text-decoration: none;
+  }
+  .btn-nav:hover:not(:disabled) { background: var(--gray-bg); border-color: var(--gray-border-dark); }
+  .btn-nav:disabled { opacity: .35; cursor: not-allowed; }
+  .btn-nav.primary {
+    background: var(--green); border-color: var(--green); color: #fff;
+  }
+  .btn-nav.primary:hover:not(:disabled) { background: var(--green-dark); border-color: var(--green-dark); }
+  .ch-count { font-size: 13px; color: var(--text-light); }
+
+  /* OUTRO */
+  .outro { text-align: center; padding: 2rem 0 1.5rem; }
+  .outro-big { font-size: 22px; font-weight: 700; margin-bottom: .5rem; }
+  .outro-quote {
+    font-size: 15px; color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem;
+    font-style: italic; padding: 0 1rem;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-dark) 60%, var(--green) 100%);
+    border-radius: var(--radius-xl); padding: 2.5rem 2rem 2rem;
+    margin-bottom: 1.75rem; color: #fff; text-align: center;
+  }
+  .hero-tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: .75rem; }
+  .hero h1 { font-size: 36px; font-weight: 800; margin-bottom: .5rem; letter-spacing: -.01em; }
+  .hero-sub { font-size: 16px; opacity: .85; line-height: 1.5; }
+  .hero-contract {
+    background: rgba(255,255,255,.12); border-radius: var(--radius-md);
+    padding: 14px 18px; margin-top: 1.5rem; text-align: left;
+  }
+  .hero-contract p { font-size: 13px; opacity: .8; margin-bottom: 8px; }
+  .hero-contract input[type="text"] {
+    background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.3);
+    color: #fff; min-height: 0; padding: 8px 12px;
+  }
+  .hero-contract input::placeholder { color: rgba(255,255,255,.5); }
+
+  /* PRINT STYLES */
+  @media print {
+    .site-header, .progress-header, .header-actions, .nav-footer, .step-pill { display: none !important; }
+    .chapter { display: block !important; page-break-before: always; }
+    .chapter:first-child { page-break-before: auto; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    .check-grid, .distortion-grid, .stress-grid, .energy-grid,
+    .matrix, .warn-grid, .value-grid { grid-template-columns: 1fr; }
+    .grounding-grid { grid-template-columns: repeat(3, 1fr); }
+    .step-pill { font-size: 10px; padding: 5px 4px; }
+    .hero h1 { font-size: 28px; }
+    .ch-title { font-size: 22px; }
+    .main-content { padding: 1.25rem 1rem 3rem; }
+    .site-header { padding: 0 1rem; }
+    .progress-header { padding: 8px 1rem; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    background: var(--text); color: #fff; padding: 10px 18px;
+    border-radius: var(--radius-md); font-size: 13px;
+    opacity: 0; transform: translateY(8px); transition: all .25s;
+    pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-logo">RECHARGE <span>Workbook Burnout</span></div>
+  <div class="header-actions">
+    <button class="btn-save-note" onclick="saveProgress()">💾 Simpan Progress</button>
+    <button class="btn-export" onclick="exportTxt()">⬇ Unduh Jawaban</button>
+  </div>
+</header>
+
+<div class="progress-header">
+  <div class="progress-steps" id="stepnav">
+    <div class="step-pill active" data-ch="0">1 · Kenali</div>
+    <div class="step-pill" data-ch="1">2 · Sumber</div>
+    <div class="step-pill" data-ch="2">3 · Pikiran</div>
+    <div class="step-pill" data-ch="3">4 · Tubuh</div>
+    <div class="step-pill" data-ch="4">5 · Istirahat</div>
+    <div class="step-pill" data-ch="5">6 · Nilai</div>
+    <div class="step-pill" data-ch="6">7 · Jaga</div>
+  </div>
+</div>
+
+<div class="main-content">
+
+  <!-- BAB 1 -->
+  <div class="chapter active" id="ch0">
+    <div class="hero">
+      <div class="hero-tag">Workbook · Burnout Recovery · 2025</div>
+      <h1>RECHARGE</h1>
+      <p class="hero-sub">Bukan malas. Kamu hanya butuh istirahat yang tepat.</p>
+      <div class="hero-contract">
+        <p>Kontrak dengan diri sendiri:</p>
+        <input type="text" id="nama-kontrak" placeholder="Tuliskan namamu di sini..." maxlength="80">
+      </div>
+    </div>
+
+    <div class="ch-eyebrow">Bab 1 · Identifikasi</div>
+    <div class="ch-title">Apa yang kamu rasakan?</div>
+    <p class="ch-desc">Burnout bukan kelemahan — ia adalah sinyal bahwa tubuh dan pikiranmu sudah terlalu lama bekerja tanpa pemulihan yang cukup. Mari kenali kondisimu sekarang.</p>
+
+    <div class="card">
+      <div class="card-title">Cek kondisimu — 2 minggu terakhir</div>
+      <div class="check-grid" id="burnout-checks">
+        <label class="check-item"><input type="checkbox" data-key="b1"> Lelah meski sudah tidur cukup</label>
+        <label class="check-item"><input type="checkbox" data-key="b2"> Pekerjaan/tugas terasa sangat berat</label>
+        <label class="check-item"><input type="checkbox" data-key="b3"> Sulit berkonsentrasi pada hal sederhana</label>
+        <label class="check-item"><input type="checkbox" data-key="b4"> Mudah marah atau tersinggung</label>
+        <label class="check-item"><input type="checkbox" data-key="b5"> Tidak bersemangat melakukan apapun</label>
+        <label class="check-item"><input type="checkbox" data-key="b6"> Merasa tidak berharga</label>
+        <label class="check-item"><input type="checkbox" data-key="b7"> Cemas tanpa alasan jelas</label>
+        <label class="check-item"><input type="checkbox" data-key="b8"> Produktivitas menurun drastis</label>
+        <label class="check-item"><input type="checkbox" data-key="b9"> Menarik diri dari orang sekitar</label>
+        <label class="check-item"><input type="checkbox" data-key="b10"> Tidak menikmati hal yang dulu disukai</label>
+      </div>
+      <div class="burnout-result" id="burnout-result"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Refleksi</div>
+      <p class="prompt-text">"Kapan terakhir kali kamu merasa benar-benar baik-baik saja? Ceritakan momen itu."</p>
+      <textarea data-key="refleksi-1" placeholder="Tuliskan di sini... Tidak apa-apa jika kamu tidak ingat — itu juga informasi penting."></textarea>
+    </div>
+  </div>
+
+  <!-- BAB 2 -->
+  <div class="chapter" id="ch1">
+    <div class="ch-eyebrow">Bab 2 · Identifikasi Sumber</div>
+    <div class="ch-title">Dari mana datangnya?</div>
+    <p class="ch-desc">Sering kali burnout datang dari menjalankan terlalu banyak peran sekaligus, atau dari sumber stres yang belum pernah kita sadari.</p>
+
+    <div class="card">
+      <div class="card-title">Peta stressorku</div>
+      <div class="stress-grid">
+        <div>
+          <label class="field-label">Pekerjaan / Studi</label>
+          <textarea data-key="str-kerja" placeholder="Beban tugas, deadline, tekanan atasan..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Ekspektasi Diri</label>
+          <textarea data-key="str-ekspek" placeholder="Standar yang tinggi, perfeksionisme..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Relasi & Sosial</label>
+          <textarea data-key="str-relasi" placeholder="Konflik, tekanan sosial, kesepian..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Lingkungan</label>
+          <textarea data-key="str-lingk" placeholder="Kebisingan, kondisi tempat tinggal..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ember energiku</div>
+      <div class="energy-grid">
+        <div class="energy-card energy-drain">
+          <div class="energy-header">🔴 Yang menguras energiku</div>
+          <textarea data-key="energy-drain" placeholder="Pekerjaan berlebih, konflik relasi, kurang tidur, scrolling media sosial..."></textarea>
+        </div>
+        <div class="energy-card energy-fill">
+          <div class="energy-header">🟢 Yang mengisi energiku</div>
+          <textarea data-key="energy-fill" placeholder="Tidur cukup, waktu sendiri, olahraga ringan, ngobrol dengan sahabat, hobi..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Peran yang aku jalankan</div>
+      <p class="prompt-text">"Peran apa saja yang kamu jalankan setiap hari? (anak, mahasiswa, karyawan, teman, dll.) Mana yang paling berat? Mengapa?"</p>
+      <textarea data-key="peran" placeholder="Ceritakan peran-peranmu dan mana yang paling menguras..."></textarea>
+    </div>
+  </div>
+
+  <!-- BAB 3 -->
+  <div class="chapter" id="ch2">
+    <div class="ch-eyebrow">Bab 3 · Pola Pikir · CBT</div>
+    <div class="ch-title">Suara di dalam kepalamu</div>
+    <p class="ch-desc">Distorsi kognitif adalah pikiran otomatis yang tidak akurat. Mengenalinya adalah langkah pertama untuk mengubahnya.</p>
+
+    <div class="card">
+      <div class="card-title">Distorsi kognitif yang aku kenali</div>
+      <div class="distortion-grid" id="dist-grid">
+        <label class="dist-item"><input type="checkbox" data-key="d-aon"><div><strong>All-or-nothing</strong>Kalau tidak sempurna, berarti gagal total</div></label>
+        <label class="dist-item"><input type="checkbox" data-key="d-cat"><div><strong>Catastrophizing</strong>Membayangkan skenario terburuk selalu terjadi</div></label>
+        <label class="dist-item"><input type="checkbox" data-key="d-mind"><div><strong>Mind reading</strong>Merasa tahu apa yang dipikirkan orang lain</div></label>
+        <label class="dist-item"><input type="checkbox" data-key="d-should"><div><strong>Should statements</strong>"Aku harus bisa... Aku seharusnya..."</div></label>
+        <label class="dist-item"><input type="checkbox" data-key="d-person"><div><strong>Personalization</strong>Menyalahkan diri atas hal yang bukan salahmu</div></label>
+        <label class="dist-item"><input type="checkbox" data-key="d-over"><div><strong>Overgeneralization</strong>"Selalu begini... Tidak pernah berhasil..."</div></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tangkap & ubah pikiranmu</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <label class="field-label">Situasi yang memicunya</label>
+          <textarea data-key="cbt-situasi" style="min-height:72px" placeholder="Apa yang terjadi?"></textarea>
+        </div>
+        <div>
+          <label class="field-label">Pikiran otomatis yang muncul</label>
+          <textarea data-key="cbt-auto" style="min-height:72px" placeholder="Apa yang langsung terpikirkan?"></textarea>
+        </div>
+        <div>
+          <label class="field-label">Pikiran alternatif yang lebih seimbang</label>
+          <textarea data-key="cbt-alt" style="min-height:72px" placeholder="Bagaimana melihatnya dari sudut pandang berbeda?"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Surat dari sahabat terbaikmu</div>
+      <p class="prompt-text">"Bayangkan sahabat terbaikmu melihat kondisimu sekarang. Apa yang akan ia katakan dengan penuh kasih? Tuliskan suratnya."</p>
+      <textarea data-key="surat-sahabat" style="min-height:140px" placeholder="Hei, aku melihatmu sudah berjuang keras. Aku ingin kamu tahu bahwa..."></textarea>
+    </div>
+  </div>
+
+  <!-- BAB 4 -->
+  <div class="chapter" id="ch3">
+    <div class="ch-eyebrow">Bab 4 · Mindfulness & Kesadaran Tubuh</div>
+    <div class="ch-title">Tubuh dan perasaanmu bicara</div>
+    <p class="ch-desc">Burnout sering membuat kita 'tinggal di kepala'. Latihan ini mengajakmu kembali ke tubuh — ke sini, ke sekarang.</p>
+
+    <div class="card">
+      <div class="card-title">Latihan grounding 5-4-3-2-1</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:1rem">Lakukan latihan ini sekarang, baru tuliskan yang kamu temukan:</p>
+      <div class="grounding-grid">
+        <div class="g-card"><div class="g-num">5</div><div class="g-sense">Lihat</div><div class="g-desc">hal yang kamu lihat di sekitarmu</div></div>
+        <div class="g-card"><div class="g-num">4</div><div class="g-sense">Sentuh</div><div class="g-desc">tekstur yang bisa kamu rasakan</div></div>
+        <div class="g-card"><div class="g-num">3</div><div class="g-sense">Dengar</div><div class="g-desc">suara yang ada di sekitarmu</div></div>
+        <div class="g-card"><div class="g-num">2</div><div class="g-sense">Cium</div><div class="g-desc">aroma yang bisa kamu hirup</div></div>
+        <div class="g-card"><div class="g-num">1</div><div class="g-sense">Rasa</div><div class="g-desc">sesuatu di mulutmu</div></div>
+      </div>
+      <label class="field-label">Yang aku temukan saat grounding:</label>
+      <textarea data-key="grounding-isi" style="min-height:80px" placeholder="5 hal yang aku lihat:&#10;4 tekstur yang aku sentuh:&#10;3 suara yang aku dengar:&#10;..."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Refleksi tubuh</div>
+      <p class="prompt-text">"Bagian tubuh mana yang terasa paling tegang hari ini? Apa yang mungkin sedang ia coba sampaikan?"</p>
+      <textarea data-key="tubuh-refleksi" placeholder="Tuliskan apapun yang muncul — tidak ada jawaban yang salah."></textarea>
+    </div>
+  </div>
+
+  <!-- BAB 5 -->
+  <div class="chapter" id="ch4">
+    <div class="ch-eyebrow">Bab 5 · Pemulihan</div>
+    <div class="ch-title">Istirahat yang sesungguhnya</div>
+    <p class="ch-desc">Ada 7 jenis istirahat menurut Dr. Saundra Dalton-Smith. Kebanyakan orang hanya mendapat satu — istirahat fisik. Temukan mana yang paling kamu butuhkan.</p>
+
+    <div class="card">
+      <div class="card-title">Audit istirahatku — rating 1 (sangat kurang) sampai 5 (sudah baik)</div>
+      <div id="rest-ratings">
+        <div class="rating-row"><span class="rating-label">Fisik</span><div class="rating-dots" data-key="r-fisik"><span style="font-size:12px;color:var(--text-light)">Tidur, berbaring, stretching</span></div></div>
+        <div class="rating-row"><span class="rating-label">Mental</span><div class="rating-dots" data-key="r-mental"><span style="font-size:12px;color:var(--text-light)">Jeda dari berpikir & memutuskan</span></div></div>
+        <div class="rating-row"><span class="rating-label">Sensoris</span><div class="rating-dots" data-key="r-sensoris"><span style="font-size:12px;color:var(--text-light)">Matikan layar, cari keheningan</span></div></div>
+        <div class="rating-row"><span class="rating-label">Kreatif</span><div class="rating-dots" data-key="r-kreatif"><span style="font-size:12px;color:var(--text-light)">Eksplorasi seni, imajinasi bebas</span></div></div>
+        <div class="rating-row"><span class="rating-label">Emosional</span><div class="rating-dots" data-key="r-emosional"><span style="font-size:12px;color:var(--text-light)">Ekspresi perasaan tanpa filter</span></div></div>
+        <div class="rating-row"><span class="rating-label">Sosial</span><div class="rating-dots" data-key="r-sosial"><span style="font-size:12px;color:var(--text-light)">Waktu sendiri dari interaksi</span></div></div>
+        <div class="rating-row"><span class="rating-label">Spiritual</span><div class="rating-dots" data-key="r-spiritual"><span style="font-size:12px;color:var(--text-light)">Makna, doa, refleksi nilai</span></div></div>
+      </div>
+      <div class="rest-insight" id="rest-insight"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Menu istirahat personalku</div>
+      <p class="prompt-text">Tulis 3–5 aktivitas istirahat yang paling cocok untukmu:</p>
+      <textarea data-key="menu-istirahat" placeholder="1. Tidur siang 20 menit tanpa alarm&#10;2. Jalan kaki sore hari di luar&#10;3. Membaca buku fisik selama 30 menit&#10;4. ..."></textarea>
+    </div>
+  </div>
+
+  <!-- BAB 6 -->
+  <div class="chapter" id="ch5">
+    <div class="ch-eyebrow">Bab 6 · Restrukturisasi & Prioritas</div>
+    <div class="ch-title">Bangun ulang hidupmu</div>
+    <p class="ch-desc">Kembali ke akar — apa yang benar-benar penting bagimu? Dari situlah prioritas yang tepat lahir.</p>
+
+    <div class="card">
+      <div class="card-title">Klarifikasi nilai — pilih 5 yang terpenting saat ini</div>
+      <div class="value-grid" id="value-grid">
+        <div class="v-pill" data-val="Keluarga">Keluarga</div>
+        <div class="v-pill" data-val="Kesehatan">Kesehatan</div>
+        <div class="v-pill" data-val="Karier">Karier</div>
+        <div class="v-pill" data-val="Kreativitas">Kreativitas</div>
+        <div class="v-pill" data-val="Kebebasan">Kebebasan</div>
+        <div class="v-pill" data-val="Persahabatan">Persahabatan</div>
+        <div class="v-pill" data-val="Pertumbuhan">Pertumbuhan</div>
+        <div class="v-pill" data-val="Kedamaian">Kedamaian</div>
+        <div class="v-pill" data-val="Spiritualitas">Spiritualitas</div>
+        <div class="v-pill" data-val="Kontribusi">Kontribusi</div>
+        <div class="v-pill" data-val="Kesenangan">Kesenangan</div>
+        <div class="v-pill" data-val="Integritas">Integritas</div>
+        <div class="v-pill" data-val="Keamanan">Keamanan</div>
+        <div class="v-pill" data-val="Petualangan">Petualangan</div>
+        <div class="v-pill" data-val="Pembelajaran">Pembelajaran</div>
+        <div class="v-pill" data-val="Cinta">Cinta</div>
+      </div>
+      <div class="val-count" id="val-count">0 / 5 dipilih</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Matriks prioritasku</div>
+      <div class="matrix">
+        <div class="mat-cell">
+          <div class="mat-label" style="color:var(--red)">🔴 Penting + Mendesak</div>
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px">→ Lakukan segera</p>
+          <textarea data-key="mat-1" style="min-height:80px;font-size:13px" placeholder="..."></textarea>
+        </div>
+        <div class="mat-cell">
+          <div class="mat-label" style="color:var(--green-dark)">🟢 Penting, Tidak Mendesak</div>
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px">→ Jadwalkan</p>
+          <textarea data-key="mat-2" style="min-height:80px;font-size:13px" placeholder="..."></textarea>
+        </div>
+        <div class="mat-cell">
+          <div class="mat-label" style="color:var(--amber)">🟡 Tidak Penting, Mendesak</div>
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px">→ Delegasikan</p>
+          <textarea data-key="mat-3" style="min-height:80px;font-size:13px" placeholder="..."></textarea>
+        </div>
+        <div class="mat-cell">
+          <div class="mat-label" style="color:var(--text-muted)">⚫ Tidak Penting, Tidak Mendesak</div>
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px">→ Eliminasi</p>
+          <textarea data-key="mat-4" style="min-height:80px;font-size:13px" placeholder="..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sistem dukungan sosialku</div>
+      <p class="prompt-text">"Siapa saja yang ada di 'tim'-mu? Tuliskan nama orang yang bisa kamu hubungi saat kewalahan, dan peran apa yang mereka berikan."</p>
+      <textarea data-key="support-system" placeholder="Nama — peran yang mereka berikan&#10;Contoh:&#10;Ibu — tempat curhat dan dapat pelukan&#10;Sinta — teman ngobrol jujur tanpa menghakimi&#10;..."></textarea>
+    </div>
+  </div>
+
+  <!-- BAB 7 -->
+  <div class="chapter" id="ch6">
+    <div class="ch-eyebrow">Bab 7 · Pencegahan Jangka Panjang</div>
+    <div class="ch-title">Jaga nyala apimu</div>
+    <p class="ch-desc">Kenali tanda peringatan dinimu, dan siapkan rencana darurat sebelum dibutuhkan — bukan sesudahnya.</p>
+
+    <div class="card">
+      <div class="card-title">Tanda peringatan dini burnoutku</div>
+      <div class="warn-grid">
+        <div>
+          <label class="field-label">Fisik</label>
+          <textarea data-key="warn-fisik" placeholder="Sakit kepala, susah tidur..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Emosi</label>
+          <textarea data-key="warn-emosi" placeholder="Mudah menangis, marah..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Pikiran</label>
+          <textarea data-key="warn-pikiran" placeholder="Sulit fokus, pikiran negatif..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Perilaku</label>
+          <textarea data-key="warn-perilaku" placeholder="Tidak produktif, menghindari..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rencana daruratku</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <label class="field-label">Hal pertama yang akan aku lakukan saat mulai merasa kewalahan</label>
+          <textarea data-key="plan-1" style="min-height:72px" placeholder="..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Orang pertama yang akan aku hubungi</label>
+          <textarea data-key="plan-2" style="min-height:72px" placeholder="Nama dan bagaimana cara menghubunginya..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Aktivitas yang pasti membantu dalam 30 menit</label>
+          <textarea data-key="plan-3" style="min-height:72px" placeholder="..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Surat untuk diriku di masa depan</div>
+      <p class="prompt-text">"Tuliskan pesan untuk dirimu di masa depan — apa yang ingin kamu ingat ketika burnout datang lagi?"</p>
+      <textarea data-key="surat-masa-depan" style="min-height:160px" placeholder="Dear diriku yang sedang berjuang,&#10;&#10;Aku ingin kamu ingat bahwa..."></textarea>
+    </div>
+
+    <div class="outro">
+      <div class="outro-big">✨ Kamu sudah sampai sejauh ini.</div>
+      <p class="outro-quote">Dan itu sudah luar biasa.<br>Pemulihan bukan garis lurus — ia berliku, kadang mundur.<br>Tapi setiap langkah kecil tetap berarti.</p>
+      <div class="card" style="text-align:left">
+        <div class="card-title">Perayaan kecilku — hal yang sudah aku pelajari tentang diriku</div>
+        <textarea data-key="perayaan" style="min-height:110px" placeholder="Selama mengerjakan workbook ini, aku belajar bahwa..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV FOOTER -->
+  <div class="nav-footer">
+    <button class="btn-nav" id="btn-prev" disabled onclick="navigate(-1)">← Sebelumnya</button>
+    <span class="ch-count" id="ch-count">Bab 1 dari 7</span>
+    <button class="btn-nav primary" id="btn-next" onclick="navigate(1)">Selanjutnya →</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let cur = 0;
+const total = 7;
+const store = {};
+
+// --- INIT RATING DOTS ---
+document.querySelectorAll('.rating-dots[data-key]').forEach(row => {
+  const hint = row.querySelector('span');
+  if (hint) row.removeChild(hint);
+  for (let i = 1; i <= 5; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot'; d.textContent = i; d.dataset.val = i;
+    d.addEventListener('click', function() {
+      row.querySelectorAll('.dot').forEach(x => x.classList.remove('sel'));
+      this.classList.add('sel');
+      store[row.dataset.key] = i;
+      updateRestInsight();
+    });
+    row.appendChild(d);
+  }
+  if (hint) row.appendChild(hint);
+});
+
+// --- BURNOUT CHECKS ---
+document.getElementById('burnout-checks').addEventListener('change', function() {
+  const items = this.querySelectorAll('input');
+  items.forEach(inp => {
+    inp.closest('label').classList.toggle('checked', inp.checked);
+  });
+  const n = this.querySelectorAll('input:checked').length;
+  const res = document.getElementById('burnout-result');
+  if (n === 0) { res.style.display = 'none'; return; }
+  const msgs = [
+    { t: 'Stres ringan', d: 'Kamu mungkin sedang mengalami stres biasa. Tetap jaga dirimu dan istirahat yang cukup.', c: '#E1F5EE', tc: '#085041', bc: '#9FE1CB' },
+    { t: 'Perlu perhatian', d: 'Ada beberapa tanda yang perlu diperhatikan. Mulai luangkan waktu untuk pemulihan ya.', c: '#fef3cd', tc: '#7a5500', bc: '#faca4a' },
+    { t: 'Tanda burnout ringan', d: 'Ini cukup banyak. Kamu butuh lebih dari sekadar istirahat — perubahan lebih besar diperlukan.', c: '#fff3e0', tc: '#8B4513', bc: '#FFB74D' },
+    { t: 'Burnout signifikan', d: 'Banyak yang kamu rasakan. Kamu tidak harus menanggung ini sendirian — pertimbangkan mencari dukungan.', c: '#FCEBEB', tc: '#791F1F', bc: '#f7c1c1' },
+    { t: 'Burnout berat', d: 'Kamu sudah sangat kelelahan. Sangat disarankan untuk mencari bantuan profesional atau orang terpercaya.', c: '#FCEBEB', tc: '#501313', bc: '#F09595' }
+  ];
+  const idx = Math.min(Math.floor((n - 1) / 2.5), 4);
+  const m = msgs[idx];
+  res.style.display = 'block';
+  res.style.background = m.c; res.style.color = m.tc; res.style.border = '1px solid ' + m.bc;
+  res.innerHTML = '<strong>' + n + '/10 tanda — ' + m.t + '</strong><br><span style="font-size:13px;font-weight:400">' + m.d + '</span>';
+  store['burnout-count'] = n;
+  store['burnout-level'] = m.t;
+});
+
+// --- DISTORTIONS ---
+document.querySelectorAll('.dist-item input').forEach(cb => {
+  cb.addEventListener('change', function() {
+    this.closest('label').classList.toggle('checked', this.checked);
+    store[this.dataset.key] = this.checked;
+  });
+});
+
+// --- VALUE PILLS ---
+document.querySelectorAll('.v-pill').forEach(p => {
+  p.addEventListener('click', function() {
+    const selCount = document.querySelectorAll('.v-pill.sel').length;
+    if (!this.classList.contains('sel') && selCount >= 5) {
+      showToast('Maksimal 5 nilai yang bisa dipilih.');
+      return;
+    }
+    this.classList.toggle('sel');
+    const now = document.querySelectorAll('.v-pill.sel').length;
+    document.getElementById('val-count').textContent = now + ' / 5 dipilih';
+    document.querySelectorAll('.v-pill:not(.sel)').forEach(x => {
+      x.classList.toggle('disabled', now >= 5);
+    });
+    store['values'] = [...document.querySelectorAll('.v-pill.sel')].map(x => x.dataset.val).join(', ');
+  });
+});
+
+// --- REST INSIGHT ---
+function updateRestInsight() {
+  const keys = ['r-fisik','r-mental','r-sensoris','r-kreatif','r-emosional','r-sosial','r-spiritual'];
+  const labels = ['Fisik','Mental','Sensoris','Kreatif','Emosional','Sosial','Spiritual'];
+  let lowest = 6, idx = -1;
+  keys.forEach((k, i) => {
+    const v = store[k] || 0;
+    if (v > 0 && v < lowest) { lowest = v; idx = i; }
+  });
+  const el = document.getElementById('rest-insight');
+  if (idx >= 0) {
+    el.style.display = 'block';
+    el.textContent = '💡 Yang paling perlu kamu perhatikan: istirahat ' + labels[idx].toLowerCase() + ' (rating ' + lowest + '/5).';
+  }
+}
+
+// --- AUTOSAVE ---
+document.querySelectorAll('textarea, input[type="text"]').forEach(el => {
+  if (el.dataset.key) {
+    el.addEventListener('input', () => { store[el.dataset.key] = el.value; });
+  }
+});
+document.getElementById('nama-kontrak').addEventListener('input', function() {
+  store['nama'] = this.value;
+});
+
+// --- NAVIGATION ---
+function showChapter(n) {
+  document.querySelectorAll('.chapter').forEach((c, i) => c.classList.toggle('active', i === n));
+  document.querySelectorAll('.step-pill').forEach((b, i) => {
+    b.classList.toggle('active', i === n);
+    if (i < n) b.classList.add('done'); else b.classList.remove('done');
+  });
+  const prev = document.getElementById('btn-prev');
+  const next = document.getElementById('btn-next');
+  prev.disabled = n === 0;
+  next.textContent = n === total - 1 ? '✓ Selesai' : 'Selanjutnya →';
+  if (n === total - 1) { next.style.background = '#085041'; } else { next.style.background = ''; }
+  document.getElementById('ch-count').textContent = 'Bab ' + (n + 1) + ' dari ' + total;
+  cur = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navigate(dir) {
+  const next = cur + dir;
+  if (next >= 0 && next < total) showChapter(next);
+}
+
+document.querySelectorAll('.step-pill').forEach((b, i) => b.addEventListener('click', () => showChapter(i)));
+
+// --- SAVE PROGRESS ---
+function saveProgress() {
+  try {
+    localStorage.setItem('recharge-workbook', JSON.stringify(store));
+    showToast('Progress tersimpan di browser ini ✓');
+  } catch(e) { showToast('Gagal menyimpan — coba unduh jawabanmu.'); }
+}
+
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem('recharge-workbook');
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    Object.assign(store, data);
+    document.querySelectorAll('textarea[data-key], input[data-key]').forEach(el => {
+      if (store[el.dataset.key] !== undefined) el.value = store[el.dataset.key];
+    });
+    if (store['nama']) document.getElementById('nama-kontrak').value = store['nama'];
+    if (store['values']) {
+      store['values'].split(', ').forEach(v => {
+        const pill = document.querySelector('.v-pill[data-val="' + v + '"]');
+        if (pill) pill.click();
+      });
+    }
+  } catch(e) {}
+}
+
+// --- EXPORT ---
+function exportTxt() {
+  const nama = store['nama'] || '—';
+  const date = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+  const lines = [
+    'RECHARGE — Workbook Pemulihan Burnout',
+    'Nama: ' + nama,
+    'Tanggal: ' + date,
+    '═'.repeat(50),
+    '',
+    'BAB 1 · KENALI KONDISIMU',
+    '─'.repeat(30),
+    'Jumlah gejala burnout: ' + (store['burnout-count'] || '—') + '/10 (' + (store['burnout-level'] || '—') + ')',
+    '',
+    'Kapan terakhir merasa baik-baik saja:',
+    store['refleksi-1'] || '(belum diisi)',
+    '',
+    'BAB 2 · SUMBER BURNOUT',
+    '─'.repeat(30),
+    'Stressor — Pekerjaan/Studi:',
+    store['str-kerja'] || '(belum diisi)',
+    '',
+    'Stressor — Ekspektasi Diri:',
+    store['str-ekspek'] || '(belum diisi)',
+    '',
+    'Stressor — Relasi & Sosial:',
+    store['str-relasi'] || '(belum diisi)',
+    '',
+    'Stressor — Lingkungan:',
+    store['str-lingk'] || '(belum diisi)',
+    '',
+    'Yang menguras energi:',
+    store['energy-drain'] || '(belum diisi)',
+    '',
+    'Yang mengisi energi:',
+    store['energy-fill'] || '(belum diisi)',
+    '',
+    'Peran yang dijalankan:',
+    store['peran'] || '(belum diisi)',
+    '',
+    'BAB 3 · POLA PIKIR',
+    '─'.repeat(30),
+    'Situasi pemicu:',
+    store['cbt-situasi'] || '(belum diisi)',
+    '',
+    'Pikiran otomatis:',
+    store['cbt-auto'] || '(belum diisi)',
+    '',
+    'Pikiran alternatif:',
+    store['cbt-alt'] || '(belum diisi)',
+    '',
+    'Surat dari sahabat:',
+    store['surat-sahabat'] || '(belum diisi)',
+    '',
+    'BAB 4 · TUBUH & PERASAAN',
+    '─'.repeat(30),
+    'Latihan grounding:',
+    store['grounding-isi'] || '(belum diisi)',
+    '',
+    'Refleksi tubuh:',
+    store['tubuh-refleksi'] || '(belum diisi)',
+    '',
+    'BAB 5 · ISTIRAHAT',
+    '─'.repeat(30),
+    'Rating istirahat (1–5):',
+    '  Fisik: ' + (store['r-fisik'] || '—'),
+    '  Mental: ' + (store['r-mental'] || '—'),
+    '  Sensoris: ' + (store['r-sensoris'] || '—'),
+    '  Kreatif: ' + (store['r-kreatif'] || '—'),
+    '  Emosional: ' + (store['r-emosional'] || '—'),
+    '  Sosial: ' + (store['r-sosial'] || '—'),
+    '  Spiritual: ' + (store['r-spiritual'] || '—'),
+    '',
+    'Menu istirahat personal:',
+    store['menu-istirahat'] || '(belum diisi)',
+    '',
+    'BAB 6 · NILAI & PRIORITAS',
+    '─'.repeat(30),
+    'Nilai terpenting:',
+    store['values'] || '(belum dipilih)',
+    '',
+    'Matriks — Penting + Mendesak:',
+    store['mat-1'] || '(belum diisi)',
+    '',
+    'Matriks — Penting, Tidak Mendesak:',
+    store['mat-2'] || '(belum diisi)',
+    '',
+    'Matriks — Tidak Penting, Mendesak:',
+    store['mat-3'] || '(belum diisi)',
+    '',
+    'Matriks — Eliminasi:',
+    store['mat-4'] || '(belum diisi)',
+    '',
+    'Sistem dukungan sosial:',
+    store['support-system'] || '(belum diisi)',
+    '',
+    'BAB 7 · PENCEGAHAN',
+    '─'.repeat(30),
+    'Tanda fisik burnout:',
+    store['warn-fisik'] || '(belum diisi)',
+    '',
+    'Tanda emosi burnout:',
+    store['warn-emosi'] || '(belum diisi)',
+    '',
+    'Tanda pikiran burnout:',
+    store['warn-pikiran'] || '(belum diisi)',
+    '',
+    'Tanda perilaku burnout:',
+    store['warn-perilaku'] || '(belum diisi)',
+    '',
+    'Rencana darurat — hal pertama:',
+    store['plan-1'] || '(belum diisi)',
+    '',
+    'Rencana darurat — orang yang dihubungi:',
+    store['plan-2'] || '(belum diisi)',
+    '',
+    'Rencana darurat — aktivitas 30 menit:',
+    store['plan-3'] || '(belum diisi)',
+    '',
+    'Surat untuk diriku di masa depan:',
+    store['surat-masa-depan'] || '(belum diisi)',
+    '',
+    'Perayaan kecilku:',
+    store['perayaan'] || '(belum diisi)',
+    '',
+    '═'.repeat(50),
+    'Pemulihan bukan garis lurus. Ia berliku, kadang mundur.',
+    'Tapi setiap langkah kecil tetap berarti. — RECHARGE Workbook',
+  ];
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'RECHARGE_Jawaban_' + (store['nama'] || 'Workbook') + '.txt';
+  a.click();
+  showToast('Jawaban berhasil diunduh ✓');
+}
+
+// --- TOAST ---
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// --- LOAD ON START ---
+loadProgress();
+</script>
+</body>
+</html>
